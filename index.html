@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roll Match Feast — Culinary Number Puzzle Adventure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #1a1208;
+            background-image:
+                radial-gradient(ellipse 100% 80% at 50% -5%, rgba(249, 115, 22, 0.22), transparent 55%),
+                radial-gradient(ellipse 70% 50% at 0% 90%, rgba(132, 204, 22, 0.1), transparent 50%),
+                radial-gradient(ellipse 60% 45% at 100% 70%, rgba(239, 68, 68, 0.12), transparent 45%),
+                linear-gradient(168deg, #120c06 0%, #2d1f14 50%, #1a1208 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+            color: #fef3e2;
+        }
+
+        .board-pattern {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.07;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(253, 230, 138, 0.4) 39px, rgba(253, 230, 138, 0.4) 40px),
+                repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(253, 230, 138, 0.4) 39px, rgba(253, 230, 138, 0.4) 40px);
+        }
+
+        .glow-orb {
+            position: fixed;
+            top: 10%;
+            right: -5%;
+            width: 280px;
+            height: 280px;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .container {
+            background: linear-gradient(160deg, rgba(45, 31, 20, 0.94) 0%, rgba(26, 18, 8, 0.97) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 28px;
+            border: 1px solid rgba(253, 230, 138, 0.22);
+            box-shadow:
+                0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+                0 28px 60px rgba(0, 0, 0, 0.55),
+                0 0 80px rgba(249, 115, 22, 0.1);
+            max-width: 620px;
+            width: 100%;
+            padding: 44px 38px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-icon {
+            width: 104px;
+            height: 104px;
+            margin: 0 auto 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            line-height: 1;
+            background: linear-gradient(145deg, rgba(249, 115, 22, 0.35) 0%, rgba(132, 204, 22, 0.25) 100%);
+            border: 2px solid rgba(253, 230, 138, 0.4);
+            border-radius: 24px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4), 0 0 32px rgba(249, 115, 22, 0.15);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 2.05rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            margin-bottom: 8px;
+            line-height: 1.15;
+            color: #fff7ed;
+        }
+
+        h1 .accent {
+            color: #fdba74;
+        }
+
+        h1 .fresh {
+            color: #bef264;
+        }
+
+        .subtitle {
+            color: #d4c4b0;
+            font-size: 1.04rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+        }
+
+        .badge {
+            background: rgba(249, 115, 22, 0.18);
+            border: 1px solid rgba(253, 186, 116, 0.35);
+            color: #fed7aa;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .badge.alt {
+            background: rgba(132, 204, 22, 0.12);
+            border-color: rgba(190, 242, 100, 0.3);
+            color: #d9f99d;
+        }
+
+        .description {
+            text-align: left;
+            color: #c9b8a4;
+            line-height: 1.82;
+            font-size: 0.97rem;
+            margin-bottom: 24px;
+        }
+
+        .description strong {
+            color: #fff7ed;
+            font-weight: 700;
+        }
+
+        .play-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.28);
+            border-radius: 18px;
+            border: 1px solid rgba(253, 230, 138, 0.15);
+            padding: 22px 24px;
+            margin-bottom: 24px;
+        }
+
+        .play-box h3 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.02rem;
+            font-weight: 600;
+            color: #fde68a;
+            letter-spacing: 0.03em;
+            margin-bottom: 14px;
+        }
+
+        .play-box ol {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            counter-reset: step;
+        }
+
+        .play-box li {
+            color: #c9b8a4;
+            padding: 7px 0 7px 32px;
+            position: relative;
+            font-size: 0.93rem;
+            line-height: 1.58;
+            counter-increment: step;
+        }
+
+        .play-box li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 7px;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #1a1208;
+            background: linear-gradient(145deg, #fdba74, #f97316);
+            border-radius: 50%;
+        }
+
+        .features {
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .features h3 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #bef264;
+            letter-spacing: 0.02em;
+            margin-bottom: 14px;
+        }
+
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features li {
+            color: #c9b8a4;
+            padding: 8px 0 8px 30px;
+            position: relative;
+            font-size: 0.94rem;
+            line-height: 1.6;
+        }
+
+        .features li::before {
+            content: "🍊";
+            position: absolute;
+            left: 0;
+            font-size: 0.85em;
+            top: 9px;
+        }
+
+        .app-store-button {
+            display: inline-block;
+            background: linear-gradient(145deg, #f97316 0%, #c2410c 100%);
+            color: #fff;
+            padding: 16px 38px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 12px 32px rgba(249, 115, 22, 0.45);
+        }
+
+        .app-store-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 40px rgba(249, 115, 22, 0.55);
+            color: #fff;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(253, 230, 138, 0.12);
+            font-size: 0.84rem;
+            color: #9a8878;
+            font-weight: 600;
+        }
+
+        .footer a {
+            color: #fde68a;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+            color: #fef08a;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.68rem; }
+            .container { padding: 32px 22px; }
+            .game-icon { width: 90px; height: 90px; font-size: 40px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="board-pattern" aria-hidden="true"></div>
+    <div class="glow-orb" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="game-icon" role="img" aria-label="Dice and fruit puzzle">🎲</div>
+        <h1><span class="accent">Roll Match</span> <span class="fresh">Feast</span></h1>
+        <p class="subtitle">Roll, combine, and slice your way to culinary mastery</p>
+
+        <div class="badges">
+            <span class="badge">Free</span>
+            <span class="badge alt">Puzzle</span>
+            <span class="badge">iPhone &amp; iPad</span>
+            <span class="badge alt">4+</span>
+        </div>
+
+        <div class="description">
+            <p><strong>Roll Match Feast</strong> blends arithmetic with kitchen artistry. Each stage begins with a dice roll that sets your target number. Pick fruits scattered across the cutting board, combine their values to hit the exact total, and watch them transform through satisfying slice animations. Every successful match feeds into an evolving feast—building elaborate dishes and vibrant platters as you advance.</p>
+        </div>
+
+        <div class="play-box">
+            <h3>How you play</h3>
+            <ol>
+                <li>Roll the dice to reveal the number you need to reach.</li>
+                <li>Select and combine fruits on the board until their values match the target.</li>
+                <li>Trigger dynamic slicing to harvest ingredients for your next dish.</li>
+                <li>Deploy boosters when puzzles grow complex to reveal combos or reshape the board.</li>
+            </ol>
+        </div>
+
+        <div class="features">
+            <h3>What makes it special</h3>
+            <ul>
+                <li><strong>Dice-driven number puzzles</strong> that keep every round fresh and unpredictable.</li>
+                <li><strong>Progressive dish creation</strong>—turn fruit combos into full culinary presentations.</li>
+                <li><strong>Strategic boosters</strong> for tough boards and tricky combinations.</li>
+                <li><strong>Immersive slicing animations</strong> that make every match feel rewarding.</li>
+                <li><strong>Escalating challenge</strong> that sharpens quick math and tactical thinking.</li>
+            </ul>
+        </div>
+
+        <a href="https://apps.apple.com/us/app/roll-match-feast/id6771857761?uo=4" class="app-store-button" target="_blank" rel="noopener noreferrer">
+            Download on the App Store
+        </a>
+
+        <div class="footer">
+            <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; Roll Match Feast
+        </div>
+    </div>
+</body>
+
+</html>
